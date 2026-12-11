@@ -2,8 +2,25 @@ import mongoose from 'mongoose';
 import Event from '../models/Event.js';
 import { AppError } from '../utils/AppError.js';
 import { getCache, setCache, invalidateCachePattern } from './cache.service.js';
+import { releaseExpiredHolds } from './booking.service.js';
 
 export const UPCOMING_EVENTS_CACHE_PREFIX = 'events:upcoming:';
+
+function validateVenueCapacity(venueType, seatsAvailable) {
+  if (!venueType) return;
+
+  if (venueType === 'stadium_arena') {
+    if (seatsAvailable <= 10000) {
+      throw new AppError('Stadium & Arenas must have more than 10,000 seats', 400);
+    }
+  } else if (venueType === 'cinema_hall') {
+    if (seatsAvailable < 150 || seatsAvailable > 500) {
+      throw new AppError('Cinemas & Halls must have between 150 and 500 seats', 400);
+    }
+  } else {
+    throw new AppError("venueType must be 'stadium_arena' or 'cinema_hall'", 400);
+  }
+}
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -26,7 +43,7 @@ export async function invalidateEventsCache() {
  * Creates a new event after validating fields and uniqueness of eventCode.
  */
 export async function createEvent(payload) {
-  const { eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable } =
+  const { eventCode, name, venue, venueType, category, dateTime, ticketPrice, seatsAvailable } =
     payload || {};
 
   if (!eventCode || typeof eventCode !== 'string' || !eventCode.trim()) {
@@ -38,6 +55,7 @@ export async function createEvent(payload) {
   if (!Number.isInteger(seatsAvailable) || seatsAvailable < 0) {
     throw new AppError('Seats available must be a whole number of at least 0', 400);
   }
+  validateVenueCapacity(venueType, seatsAvailable);
 
   const parsedDate = new Date(dateTime);
   if (!dateTime || Number.isNaN(parsedDate.getTime())) {
@@ -53,6 +71,7 @@ export async function createEvent(payload) {
     eventCode: eventCode.trim(),
     name,
     venue,
+    ...(venueType ? { venueType } : {}),
     category,
     dateTime: parsedDate,
     ticketPrice,
@@ -67,6 +86,8 @@ export async function createEvent(payload) {
  * Lists upcoming events (dateTime > now) with pagination and Redis cache-aside.
  */
 export async function listUpcomingEvents({ page = 1, limit = 20 } = {}) {
+  await releaseExpiredHolds();
+
   const safePage = Math.max(1, Number.parseInt(page, 10) || 1);
   const safeLimit = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 20));
   const cacheKey = `${UPCOMING_EVENTS_CACHE_PREFIX}p${safePage}:l${safeLimit}`;
@@ -103,6 +124,8 @@ export async function listUpcomingEvents({ page = 1, limit = 20 } = {}) {
  * Searches upcoming events by name, venue, category, date range, or price range.
  */
 export async function searchEvents(query = {}) {
+  await releaseExpiredHolds();
+
   const { name, venue, category, startDate, endDate, minPrice, maxPrice, page = 1, limit = 20 } =
     query;
 
@@ -190,6 +213,7 @@ export async function updateEvent(id, payload) {
     'eventCode',
     'name',
     'venue',
+    'venueType',
     'category',
     'dateTime',
     'ticketPrice',
@@ -221,6 +245,13 @@ export async function updateEvent(id, payload) {
     if (!Number.isInteger(payload.seatsAvailable) || payload.seatsAvailable < 0) {
       throw new AppError('Seats available must be a whole number of at least 0', 400);
     }
+  }
+
+  const nextVenueType = payload?.venueType !== undefined ? payload.venueType : event.venueType;
+  const nextSeats =
+    payload?.seatsAvailable !== undefined ? payload.seatsAvailable : event.seatsAvailable;
+  if (payload?.venueType !== undefined || (event.venueType && payload?.seatsAvailable !== undefined)) {
+    validateVenueCapacity(nextVenueType, nextSeats);
   }
 
   for (const field of allowedFields) {

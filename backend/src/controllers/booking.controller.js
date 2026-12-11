@@ -35,3 +35,44 @@ export async function cancelBooking(req, res, next) {
     next(err);
   }
 }
+
+export async function holdSeats(req, res, next) {
+  try {
+    const { tickets } = req.body || {};
+    const result = await bookingService.holdSeatsForPayment({
+      userId: req.user.id,
+      eventId: req.params.id,
+      tickets,
+    });
+    res.status(201).json({ success: true, ...result });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function confirmPayment(req, res, next) {
+  try {
+    const { holdId, razorpayOrderId, razorpayPaymentId } = req.body || {};
+    const booking = await bookingService.confirmDummyPayment({
+      userId: req.user.id,
+      holdId,
+      razorpayOrderId,
+      razorpayPaymentId,
+    });
+    res.status(201).json({ success: true, booking });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function releaseHold(req, res, next) {
+  try {
+    const result = await bookingService.releaseSeatHold({
+      userId: req.user.id,
+      holdId: req.params.holdId,
+    });
+    res.status(200).json({ success: true, ...result });
+  } catch (err) {
+    next(err);
+  }
+}

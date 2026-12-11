@@ -48,3 +48,13 @@ export function authorizeAdmin(req, _res, next) {
   }
   next();
 }
+
+/**
+ * Prevents admins from booking tickets; only standard users can book.
+ */
+export function authorizeUserOnly(req, _res, next) {
+  if (!req.user || req.user.role === 'admin') {
+    return next(new AppError('Admins are not permitted to book tickets', 403));
+  }
+  next();
+}

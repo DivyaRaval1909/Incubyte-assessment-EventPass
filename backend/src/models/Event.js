@@ -20,6 +20,11 @@ const eventSchema = new mongoose.Schema(
       trim: true,
       maxlength: [150, 'Venue cannot exceed 150 characters'],
     },
+    venueType: {
+      type: String,
+      enum: ['stadium_arena', 'cinema_hall'],
+      required: false,
+    },
     category: {
       type: String,
       required: [true, 'Category is required'],

@@ -37,6 +37,15 @@ const bookingSchema = new mongoose.Schema(
       enum: ['confirmed', 'cancelled'],
       default: 'confirmed',
     },
+    orderId: {
+      type: String,
+    },
+    paymentId: {
+      type: String,
+    },
+    ticketCode: {
+      type: String,
+    },
   },
   {
     timestamps: true,
