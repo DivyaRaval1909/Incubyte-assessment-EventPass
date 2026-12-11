@@ -1,4 +1,4 @@
-# EventPass — Event Ticket Booking System
+# EventPass - Event Ticket Booking System
 
 A full-stack **Event Ticket Booking System** built with **Test-Driven Development (TDD)**, clean layered architecture (SOLID), **Node.js + Express (ESM)**, **MongoDB**, **Redis**, and a **React + Vite + Tailwind CSS** single-page application.
 
