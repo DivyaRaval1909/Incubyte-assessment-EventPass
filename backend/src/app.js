@@ -34,6 +34,14 @@ export function createApp() {
   );
   app.use(express.json({ limit: '10kb' }));
 
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      success: true,
+      message: 'EventPass API is running',
+      health: '/api/health',
+    });
+  });
+
   app.use('/api/health', healthRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/events', eventRoutes);
