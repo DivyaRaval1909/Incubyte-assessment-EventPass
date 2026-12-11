@@ -18,10 +18,13 @@ export function initRedis(url = env.redisUrl) {
     return null;
   }
 
+  const isTls = url.startsWith('rediss://');
+
   const client = new Redis(url, {
     maxRetriesPerRequest: 3,
     enableReadyCheck: true,
     lazyConnect: true,
+    ...(isTls ? { tls: { rejectUnauthorized: false } } : {}),
     retryStrategy(times) {
       if (times > 5) {
         return null; // Stop retrying after 5 attempts
@@ -45,7 +48,11 @@ export function initRedis(url = env.redisUrl) {
  * @returns {import('ioredis').default | null}
  */
 export function getRedisClient() {
-  return redisClient;
+  if (!redisClient) return null;
+  if (env.nodeEnv === 'test' || process.env.NODE_ENV === 'test') {
+    return redisClient;
+  }
+  return redisClient.status === 'ready' ? redisClient : null;
 }
 
 /**

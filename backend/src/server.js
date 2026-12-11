@@ -13,7 +13,8 @@ async function startServer() {
       await redis.connect();
       console.log('[Redis] Connected successfully');
     } catch (err) {
-      console.warn('[Redis] Could not connect on startup:', err.message);
+      console.warn('[Redis] Could not connect on startup, falling back to DB-only mode:', err.message);
+      await closeRedis();
     }
   }
 
