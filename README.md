@@ -91,7 +91,26 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the full test results and coverage su
 
 ## Screenshots
 
-> Add screenshots of the running application (Login, Events Dashboard, Booking Modal, My Bookings, and Admin Panel) here before final submission.
+### 1. Authentication (Sign In)
+![Sign In](./docs/screenshots/01-sign-in.png)
+
+### 2. Upcoming Events Dashboard (Night Mode)
+![Upcoming Events Dashboard](./docs/screenshots/02-events-dashboard-dark.jpg)
+
+### 3. Cinema & Hall Seat Picker
+![Cinema & Hall Seat Picker](./docs/screenshots/03-cinema-seat-picker.jpg)
+
+### 4. Stadium & Arena Stand + Seat Picker
+![Stadium & Arena Seat Picker](./docs/screenshots/04-stadium-seat-picker.jpg)
+
+### 5. Razorpay Checkout & 2-Minute Seat Lock Timer
+![Razorpay Checkout & 2-Minute Seat Lock](./docs/screenshots/05-razorpay-checkout-hold.jpg)
+
+### 6. Admin View-Only Events List (Light Mode)
+![Admin Events View](./docs/screenshots/06-admin-events-view.jpg)
+
+### 7. Admin Event Creation & Seat Inventory Management
+![Admin Manage Events](./docs/screenshots/07-admin-manage-events.jpg)
 
 ---
 
