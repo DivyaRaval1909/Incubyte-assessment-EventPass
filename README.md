@@ -2,6 +2,12 @@
 
 A full-stack **Event Ticket Booking System** built with **Test-Driven Development (TDD)**, clean layered architecture (SOLID), **Node.js + Express (ESM)**, **MongoDB**, **Redis**, and a **React + Vite + Tailwind CSS** single-page application.
 
+## Live Deployment
+
+- **Frontend (Vercel)**: https://incubyte-assessment-event-pass.vercel.app/
+- **Backend API (Render)**: https://incubyte-assessment-eventpass.onrender.com/
+- **Health Check**: https://incubyte-assessment-eventpass.onrender.com/api/health
+
 ---
 
 ## Architecture Overview
