@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { X, Ticket, Clock, CreditCard, CheckCircle2, Printer, ShieldCheck } from 'lucide-react';
+import { X, Clock, CreditCard, CheckCircle2, Printer, ShieldCheck } from 'lucide-react';
 import apiClient from '../api/client';
 import SeatMapPicker from './SeatMapPicker';
+import Button from './ui/Button';
 
 export default function BookModal({ event, onClose, onSuccess }) {
   const [step, setStep] = useState('select'); // 'select' | 'payment' | 'ticket'
@@ -35,7 +36,7 @@ export default function BookModal({ event, onClose, onSuccess }) {
       setSecondsLeft(remaining);
       if (remaining === 0) {
         clearInterval(interval);
-        setError('2-minute seat hold expired. Please close and try again.');
+        setError('Your 2-minute seat hold has expired. Please close and select seats again.');
       }
     }, 500);
 
@@ -52,7 +53,7 @@ export default function BookModal({ event, onClose, onSuccess }) {
   const handleLockAndProceed = async (e) => {
     e.preventDefault();
     if (tickets < 1) {
-      setError('Please select at least 1 seat from the seat map.');
+      setError('Select at least 1 seat to continue.');
       return;
     }
 
@@ -70,7 +71,6 @@ export default function BookModal({ event, onClose, onSuccess }) {
       setStep('payment');
     } catch (err) {
       setError(err.response?.data?.message || 'Could not lock seats for payment');
-      // Refresh occupied seats in case another user just locked or booked them
       apiClient
         .get(`/events/${event._id}/occupied-seats`)
         .then((res) => {
@@ -89,7 +89,7 @@ export default function BookModal({ event, onClose, onSuccess }) {
       try {
         await apiClient.post(`/bookings/hold/${holdData.holdId}/release`);
       } catch {
-        // Ignore release errors if already expired
+        // Ignore if already expired
       }
     }
     onClose();
@@ -118,235 +118,231 @@ export default function BookModal({ event, onClose, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm overflow-y-auto">
-      <div
-        className={`w-full rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl my-auto ${
-          step === 'select' ? 'max-w-2xl' : 'max-w-md'
-        }`}
-      >
-        <div className="flex items-start justify-between">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/50 p-4 backdrop-blur-xs">
+      <div className="my-auto w-full max-w-4xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl">
+        {/* Top Header */}
+        <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-block rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-xs font-medium text-indigo-300">
-                {event.eventCode}
-              </span>
-              {event.venueType && (
-                <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-300">
-                  {event.venueType === 'stadium_arena' ? 'Stadium & Arena' : 'Cinema & Hall'}
-                </span>
-              )}
+              <h2 className="text-base font-semibold text-zinc-950">{event.name}</h2>
+              <span className="font-mono text-xs text-zinc-400">{event.eventCode}</span>
             </div>
-            <h2 className="mt-2 text-xl font-bold text-white">{event.name}</h2>
-            <p className="text-sm text-slate-400">
+            <p className="mt-0.5 text-xs text-zinc-500">
               {event.venue} • {new Date(event.dateTime).toLocaleString()}
             </p>
           </div>
           <button
             onClick={handleReleaseAndClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer"
+            aria-label="Close modal"
+            className="rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 cursor-pointer"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Step 1: BookMyShow-style Seat Map Selection */}
-        {step === 'select' && (
-          <form onSubmit={handleLockAndProceed} className="mt-5 space-y-4">
-            <SeatMapPicker
-              venueType={event.venueType}
-              seatsAvailable={event.seatsAvailable}
-              occupiedSeats={occupiedSeats}
-              selectedSeats={selectedSeats}
-              onChangeSeats={setSelectedSeats}
-            />
-
-            <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3">
-              <span className="text-sm text-slate-400">
-                Total ({tickets} {tickets === 1 ? 'seat' : 'seats'})
-              </span>
-              <span className="text-lg font-bold text-emerald-400">₹{totalPrice}</span>
-            </div>
-
-            <p className="text-xs text-slate-400">
-              Proceeding to payment will lock your selected seat(s) for <strong>2 minutes</strong>.
-            </p>
-
-            {error && (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300">
-                {error}
-              </div>
+        {/* 2-Column Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-12">
+          {/* Left Workspace */}
+          <div className="p-6 lg:col-span-8">
+            {step === 'select' && (
+              <SeatMapPicker
+                venueType={event.venueType}
+                seatsAvailable={event.seatsAvailable}
+                occupiedSeats={occupiedSeats}
+                selectedSeats={selectedSeats}
+                onChangeSeats={setSelectedSeats}
+              />
             )}
 
-            <div className="flex gap-3 pt-1">
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex-1 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={submitting || tickets === 0}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 cursor-pointer"
-              >
-                <Ticket className="h-4 w-4" />
-                {submitting ? 'Locking Seats...' : `Proceed to Pay (₹${totalPrice})`}
-              </button>
-            </div>
-          </form>
-        )}
-
-        {/* Step 2: Dummy Razorpay Checkout with 2-Min Countdown */}
-        {step === 'payment' && (
-          <div className="mt-6 space-y-4">
-            <div className="flex items-center justify-between rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5">
-              <span className="flex items-center gap-2 text-xs font-medium text-amber-300">
-                <Clock className="h-4 w-4" />
-                Seats locked! Complete payment in
-              </span>
-              <span className="font-mono text-sm font-bold text-amber-300">
-                {mins}:{secs}
-              </span>
-            </div>
-
-            <div className="rounded-xl border border-blue-500/30 bg-slate-950 p-4 space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-blue-400" />
-                  <span className="text-sm font-bold text-blue-400">Razorpay Checkout</span>
-                </div>
-                <span className="rounded bg-blue-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-blue-300">
-                  Test Mode
-                </span>
-              </div>
-
-              <div className="flex justify-between text-xs text-slate-400">
-                <span>Order ID</span>
-                <span className="font-mono text-slate-300">{orderData?.id}</span>
-              </div>
-              <div className="flex justify-between text-xs text-slate-400">
-                <span>Seats</span>
-                <span className="font-mono text-slate-200">{selectedSeats.join(', ')}</span>
-              </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-slate-400">Payable ({tickets} tickets)</span>
-                <span className="font-bold text-emerald-400">₹{totalPrice}</span>
-              </div>
-
-              <div className="pt-2">
-                <p className="mb-2 text-xs font-medium text-slate-400">Select Payment Method</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'upi', label: 'UPI / QR' },
-                    { id: 'card', label: 'Card' },
-                    { id: 'netbanking', label: 'NetBanking' },
-                  ].map((m) => (
-                    <button
-                      key={m.id}
-                      type="button"
-                      onClick={() => setPaymentMethod(m.id)}
-                      className={`rounded-lg border px-2 py-2 text-xs font-medium transition cursor-pointer ${
-                        paymentMethod === m.id
-                          ? 'border-blue-500 bg-blue-500/15 text-blue-300'
-                          : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {m.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {error && (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300">
-                {error}
-              </div>
-            )}
-
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={handleReleaseAndClose}
-                className="flex-1 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 cursor-pointer"
-              >
-                Cancel & Release
-              </button>
-              <button
-                type="button"
-                onClick={handleDummyRazorpayPay}
-                disabled={submitting || secondsLeft <= 0}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50 cursor-pointer"
-              >
-                <CreditCard className="h-4 w-4" />
-                {submitting ? 'Processing...' : `Pay ₹${totalPrice}`}
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Step 3: Generated E-Ticket */}
-        {step === 'ticket' && confirmedBooking && (
-          <div className="mt-6 space-y-4">
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center">
-              <CheckCircle2 className="mx-auto h-8 w-8 text-emerald-400" />
-              <h3 className="mt-2 text-lg font-bold text-white">Payment Successful!</h3>
-              <p className="text-xs text-emerald-300">Your E-Ticket has been generated</p>
-            </div>
-
-            <div className="rounded-xl border border-dashed border-slate-700 bg-slate-950 p-4 space-y-2.5 text-sm">
-              <div className="flex justify-between">
-                <span className="text-slate-400">Ticket Code</span>
-                <span className="font-mono font-bold text-indigo-400">
-                  {confirmedBooking.ticketCode}
-                </span>
-              </div>
-              {confirmedBooking.seats?.length > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Seats</span>
-                  <span className="font-mono font-semibold text-white">
-                    {confirmedBooking.seats.join(', ')}
+            {step === 'payment' && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5">
+                  <span className="flex items-center gap-2 text-xs font-medium text-amber-800">
+                    <Clock className="h-4 w-4 text-amber-600" />
+                    Seats reserved. Complete payment before timer expires:
+                  </span>
+                  <span className="font-mono text-sm font-semibold tabular-nums text-amber-900">
+                    {mins}:{secs}
                   </span>
                 </div>
-              )}
-              <div className="flex justify-between">
-                <span className="text-slate-400">Tickets</span>
-                <span className="font-semibold text-white">{confirmedBooking.tickets}</span>
+
+                <div className="rounded-lg border border-zinc-200 bg-white p-5 space-y-4">
+                  <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="h-4 w-4 text-blue-600" />
+                      <span className="text-sm font-semibold text-zinc-950">Razorpay Checkout</span>
+                    </div>
+                    <span className="rounded bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600">
+                      Test Mode
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <p className="text-zinc-500">Order Reference</p>
+                      <p className="mt-0.5 font-mono font-medium text-zinc-900">{orderData?.id}</p>
+                    </div>
+                    <div>
+                      <p className="text-zinc-500">Currency</p>
+                      <p className="mt-0.5 font-medium text-zinc-900">INR (₹)</p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="mb-2 text-xs font-medium text-zinc-700">Payment Method</p>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { id: 'upi', label: 'UPI / QR' },
+                        { id: 'card', label: 'Card' },
+                        { id: 'netbanking', label: 'NetBanking' },
+                      ].map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setPaymentMethod(m.id)}
+                          className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                            paymentMethod === m.id
+                              ? 'border-blue-600 bg-blue-50 text-blue-700'
+                              : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300'
+                          }`}
+                        >
+                          {m.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Total Paid</span>
-                <span className="font-semibold text-emerald-400">
-                  ₹{Number(confirmedBooking.totalPrice).toFixed(2)}
-                </span>
+            )}
+
+            {step === 'ticket' && confirmedBooking && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                  <div>
+                    <h3 className="text-sm font-semibold text-emerald-950">Booking Confirmed</h3>
+                    <p className="text-xs text-emerald-700">
+                      Your e-ticket has been issued and saved to My Bookings.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-zinc-200 bg-zinc-50/50 p-5 space-y-3 text-xs">
+                  <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
+                    <span className="text-zinc-500">Ticket Code</span>
+                    <span className="font-mono text-sm font-semibold text-zinc-950">
+                      {confirmedBooking.ticketCode}
+                    </span>
+                  </div>
+                  {confirmedBooking.seats?.length > 0 && (
+                    <div className="flex justify-between">
+                      <span className="text-zinc-500">Seats</span>
+                      <span className="font-mono font-medium text-zinc-900">
+                        {confirmedBooking.seats.join(', ')}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex justify-between">
+                    <span className="text-zinc-500">Payment ID</span>
+                    <span className="font-mono text-zinc-700">{confirmedBooking.paymentId}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-zinc-500">Issued At</span>
+                    <span className="text-zinc-700">
+                      {new Date(confirmedBooking.bookedAt).toLocaleString()}
+                    </span>
+                  </div>
+                </div>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-400">Payment ID</span>
-                <span className="font-mono text-xs text-slate-300">
-                  {confirmedBooking.paymentId}
+            )}
+
+            {error && (
+              <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+                {error}
+              </div>
+            )}
+          </div>
+
+          {/* Right Persistent Booking Summary */}
+          <div className="flex flex-col justify-between border-t border-zinc-200 bg-zinc-50 p-6 lg:col-span-4 lg:border-l lg:border-t-0">
+            <div className="space-y-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                Booking Summary
+              </h3>
+
+              <div className="space-y-2.5 border-b border-zinc-200 pb-4 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-zinc-500">Seat Price</span>
+                  <span className="font-medium tabular-nums text-zinc-900">
+                    ₹{Number(event.ticketPrice).toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-500">Quantity</span>
+                  <span className="font-medium tabular-nums text-zinc-900">{tickets}</span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-zinc-500">Seats</span>
+                  <span className="text-right font-mono font-medium text-zinc-900">
+                    {selectedSeats.length > 0 ? selectedSeats.join(', ') : '—'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-baseline justify-between">
+                <span className="text-sm font-medium text-zinc-700">Total</span>
+                <span className="text-xl font-semibold tabular-nums text-zinc-950">
+                  ₹{totalPrice}
                 </span>
               </div>
             </div>
 
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 cursor-pointer"
-              >
-                <Printer className="h-4 w-4" />
-                Print Ticket
-              </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 cursor-pointer"
-              >
-                Done
-              </button>
+            <div className="mt-6 space-y-2">
+              {step === 'select' && (
+                <>
+                  <Button
+                    onClick={handleLockAndProceed}
+                    disabled={submitting || tickets === 0}
+                    className="w-full"
+                  >
+                    {submitting ? 'Reserving seats...' : 'Continue to Payment'}
+                  </Button>
+                  <Button variant="secondary" onClick={onClose} className="w-full">
+                    Cancel
+                  </Button>
+                </>
+              )}
+
+              {step === 'payment' && (
+                <>
+                  <Button
+                    onClick={handleDummyRazorpayPay}
+                    disabled={submitting || secondsLeft <= 0}
+                    className="w-full"
+                  >
+                    <CreditCard className="h-4 w-4" />
+                    {submitting ? 'Processing...' : `Pay ₹${totalPrice}`}
+                  </Button>
+                  <Button variant="secondary" onClick={handleReleaseAndClose} className="w-full">
+                    Cancel &amp; Release Seats
+                  </Button>
+                </>
+              )}
+
+              {step === 'ticket' && (
+                <>
+                  <Button onClick={() => window.print()} variant="secondary" className="w-full">
+                    <Printer className="h-4 w-4" />
+                    Print E-Ticket
+                  </Button>
+                  <Button onClick={onClose} className="w-full">
+                    Done
+                  </Button>
+                </>
+              )}
             </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Ticket, Calendar, BookmarkCheck, ShieldCheck, LogOut } from 'lucide-react';
+import { Ticket, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import Button from './ui/Button';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -13,68 +14,71 @@ export default function Navbar() {
   };
 
   const navLinkClass = (path) =>
-    `flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
+    `px-3 py-1.5 rounded-md text-sm font-medium transition-colors duration-150 ${
       location.pathname === path
-        ? 'bg-indigo-600 text-white shadow-sm'
-        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+        ? 'bg-zinc-100 text-zinc-950'
+        : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950'
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-        <Link to="/" className="flex items-center gap-2 text-lg font-bold tracking-tight text-white">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
-            <Ticket className="h-5 w-5" />
-          </span>
-          <span>EventPass</span>
-        </Link>
+    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/95 backdrop-blur-xs">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <div className="flex items-center gap-6">
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-sm font-semibold tracking-tight text-zinc-950"
+          >
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-600 text-white">
+              <Ticket className="h-4 w-4" />
+            </span>
+            <span>EventPass</span>
+          </Link>
+
+          {user && (
+            <nav className="flex items-center gap-1">
+              <Link to="/" className={navLinkClass('/')}>
+                Events
+              </Link>
+              {user.role !== 'admin' && (
+                <Link to="/bookings" className={navLinkClass('/bookings')}>
+                  My Bookings
+                </Link>
+              )}
+              {user.role === 'admin' && (
+                <Link to="/admin" className={navLinkClass('/admin')}>
+                  Manage Events
+                </Link>
+              )}
+            </nav>
+          )}
+        </div>
 
         {user ? (
-          <nav className="flex items-center gap-2 sm:gap-3">
-            <Link to="/" className={navLinkClass('/')}>
-              <Calendar className="h-4 w-4" />
-              <span className="hidden sm:inline">Events</span>
-            </Link>
-            {user.role !== 'admin' && (
-              <Link to="/bookings" className={navLinkClass('/bookings')}>
-                <BookmarkCheck className="h-4 w-4" />
-                <span className="hidden sm:inline">My Bookings</span>
-              </Link>
-            )}
-            {user.role === 'admin' && (
-              <Link to="/admin" className={navLinkClass('/admin')}>
-                <ShieldCheck className="h-4 w-4" />
-                <span className="hidden sm:inline">Admin</span>
-              </Link>
-            )}
-
-            <div className="ml-2 flex items-center gap-3 border-l border-slate-800 pl-3">
-              <div className="hidden text-right md:block">
-                <p className="text-xs font-medium text-white">{user.name}</p>
-                <p className="text-[11px] uppercase tracking-wider text-indigo-400">{user.role}</p>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-rose-500/50 hover:bg-rose-500/10 hover:text-rose-300 cursor-pointer"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Logout</span>
-              </button>
+          <div className="flex items-center gap-3">
+            <div className="hidden items-center gap-2 text-right sm:flex">
+              <span className="text-xs font-medium text-zinc-700">{user.name}</span>
+              {user.role === 'admin' && (
+                <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600">
+                  Admin
+                </span>
+              )}
             </div>
-          </nav>
+            <Button variant="secondary" size="sm" onClick={handleLogout}>
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Sign out</span>
+            </Button>
+          </div>
         ) : (
           <div className="flex items-center gap-2">
-            <Link
-              to="/login"
-              className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
-            >
-              Sign In
+            <Link to="/login">
+              <Button variant="ghost" size="sm">
+                Sign in
+              </Button>
             </Link>
-            <Link
-              to="/register"
-              className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-indigo-500"
-            >
-              Register
+            <Link to="/register">
+              <Button variant="primary" size="sm">
+                Get started
+              </Button>
             </Link>
           </div>
         )}
