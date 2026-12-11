@@ -130,6 +130,11 @@ export default function MyBookingsPage() {
 
                   <p className="text-xs text-slate-500">
                     Booked on {new Date(b.bookedAt).toLocaleString()}
+                    {b.seats?.length > 0 && (
+                      <span className="ml-2 font-mono text-indigo-300">
+                        • Seats: {b.seats.join(', ')}
+                      </span>
+                    )}
                   </p>
                 </div>
 

@@ -38,11 +38,12 @@ export async function cancelBooking(req, res, next) {
 
 export async function holdSeats(req, res, next) {
   try {
-    const { tickets } = req.body || {};
+    const { tickets, seats } = req.body || {};
     const result = await bookingService.holdSeatsForPayment({
       userId: req.user.id,
       eventId: req.params.id,
       tickets,
+      seats,
     });
     res.status(201).json({ success: true, ...result });
   } catch (err) {

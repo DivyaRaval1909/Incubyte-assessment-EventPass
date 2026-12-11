@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { X, Ticket, Clock, CreditCard, CheckCircle2, Printer, ShieldCheck } from 'lucide-react';
 import apiClient from '../api/client';
+import SeatMapPicker from './SeatMapPicker';
 
 export default function BookModal({ event, onClose, onSuccess }) {
   const [step, setStep] = useState('select'); // 'select' | 'payment' | 'ticket'
-  const [tickets, setTickets] = useState(1);
+  const [selectedSeats, setSelectedSeats] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -34,18 +35,25 @@ export default function BookModal({ event, onClose, onSuccess }) {
 
   if (!event) return null;
 
+  const tickets = selectedSeats.length;
   const totalPrice = (tickets * event.ticketPrice).toFixed(2);
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const secs = String(secondsLeft % 60).padStart(2, '0');
 
   const handleLockAndProceed = async (e) => {
     e.preventDefault();
+    if (tickets < 1) {
+      setError('Please select at least 1 seat from the seat map.');
+      return;
+    }
+
     setError('');
     setSubmitting(true);
 
     try {
       const res = await apiClient.post(`/events/${event._id}/hold`, {
-        tickets: Number(tickets),
+        tickets,
+        seats: selectedSeats,
       });
       setHoldData(res.data.hold);
       setOrderData(res.data.order);
@@ -92,13 +100,24 @@ export default function BookModal({ event, onClose, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm overflow-y-auto">
+      <div
+        className={`w-full rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl my-auto ${
+          step === 'select' ? 'max-w-2xl' : 'max-w-md'
+        }`}
+      >
         <div className="flex items-start justify-between">
           <div>
-            <span className="inline-block rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-xs font-medium text-indigo-300">
-              {event.eventCode}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="inline-block rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-xs font-medium text-indigo-300">
+                {event.eventCode}
+              </span>
+              {event.venueType && (
+                <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] text-slate-300">
+                  {event.venueType === 'stadium_arena' ? 'Stadium & Arena' : 'Cinema & Hall'}
+                </span>
+              )}
+            </div>
             <h2 className="mt-2 text-xl font-bold text-white">{event.name}</h2>
             <p className="text-sm text-slate-400">
               {event.venue} • {new Date(event.dateTime).toLocaleString()}
@@ -112,32 +131,25 @@ export default function BookModal({ event, onClose, onSuccess }) {
           </button>
         </div>
 
-        {/* Step 1: Select Tickets */}
+        {/* Step 1: BookMyShow-style Seat Map Selection */}
         {step === 'select' && (
-          <form onSubmit={handleLockAndProceed} className="mt-6 space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-300">
-                Number of Tickets (Available: {event.seatsAvailable})
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={event.seatsAvailable}
-                step={1}
-                value={tickets}
-                onChange={(e) => setTickets(Math.max(1, Number.parseInt(e.target.value, 10) || 1))}
-                className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-white focus:border-indigo-500 focus:outline-none"
-                required
-              />
-            </div>
+          <form onSubmit={handleLockAndProceed} className="mt-5 space-y-4">
+            <SeatMapPicker
+              venueType={event.venueType}
+              seatsAvailable={event.seatsAvailable}
+              selectedSeats={selectedSeats}
+              onChangeSeats={setSelectedSeats}
+            />
 
             <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3">
-              <span className="text-sm text-slate-400">Total Amount</span>
+              <span className="text-sm text-slate-400">
+                Total ({tickets} {tickets === 1 ? 'seat' : 'seats'})
+              </span>
               <span className="text-lg font-bold text-emerald-400">₹{totalPrice}</span>
             </div>
 
             <p className="text-xs text-slate-400">
-              Proceeding to payment will lock your {tickets} seat(s) for <strong>2 minutes</strong>.
+              Proceeding to payment will lock your selected seat(s) for <strong>2 minutes</strong>.
             </p>
 
             {error && (
@@ -146,7 +158,7 @@ export default function BookModal({ event, onClose, onSuccess }) {
               </div>
             )}
 
-            <div className="flex gap-3 pt-2">
+            <div className="flex gap-3 pt-1">
               <button
                 type="button"
                 onClick={onClose}
@@ -156,11 +168,11 @@ export default function BookModal({ event, onClose, onSuccess }) {
               </button>
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || tickets === 0}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50 cursor-pointer"
               >
                 <Ticket className="h-4 w-4" />
-                {submitting ? 'Locking Seats...' : 'Proceed to Pay'}
+                {submitting ? 'Locking Seats...' : `Proceed to Pay (₹${totalPrice})`}
               </button>
             </div>
           </form>
@@ -193,6 +205,10 @@ export default function BookModal({ event, onClose, onSuccess }) {
               <div className="flex justify-between text-xs text-slate-400">
                 <span>Order ID</span>
                 <span className="font-mono text-slate-300">{orderData?.id}</span>
+              </div>
+              <div className="flex justify-between text-xs text-slate-400">
+                <span>Seats</span>
+                <span className="font-mono text-slate-200">{selectedSeats.join(', ')}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-slate-400">Payable ({tickets} tickets)</span>
@@ -267,6 +283,14 @@ export default function BookModal({ event, onClose, onSuccess }) {
                   {confirmedBooking.ticketCode}
                 </span>
               </div>
+              {confirmedBooking.seats?.length > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-slate-400">Seats</span>
+                  <span className="font-mono font-semibold text-white">
+                    {confirmedBooking.seats.join(', ')}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-slate-400">Tickets</span>
                 <span className="font-semibold text-white">{confirmedBooking.tickets}</span>

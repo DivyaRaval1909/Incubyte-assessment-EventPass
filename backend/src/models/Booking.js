@@ -46,6 +46,10 @@ const bookingSchema = new mongoose.Schema(
     ticketCode: {
       type: String,
     },
+    seats: {
+      type: [String],
+      default: [],
+    },
   },
   {
     timestamps: true,

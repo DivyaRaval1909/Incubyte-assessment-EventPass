@@ -33,6 +33,10 @@ const pendingHoldSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    seats: {
+      type: [String],
+      default: [],
+    },
     expiresAt: {
       type: Date,
       required: true,

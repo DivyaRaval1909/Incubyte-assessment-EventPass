@@ -70,7 +70,7 @@ export async function releaseExpiredHolds(eventId = null) {
  * Step 1 of Razorpay checkout: locks seats for 2 minutes in Redis + MongoDB
  * and returns a hold token + dummy Razorpay order.
  */
-export async function holdSeatsForPayment({ userId, eventId, tickets }) {
+export async function holdSeatsForPayment({ userId, eventId, tickets, seats = [] }) {
   assertValidObjectId(eventId, 'event ID');
 
   if (!Number.isInteger(tickets) || tickets < 1) {
@@ -128,6 +128,7 @@ export async function holdSeatsForPayment({ userId, eventId, tickets }) {
         user: userId,
         event: eventId,
         tickets,
+        seats: Array.isArray(seats) ? seats : [],
         totalPrice,
         orderId,
         expiresAt,
@@ -231,6 +232,7 @@ export async function confirmDummyPayment({
     user: userId,
     event: hold.event,
     tickets: hold.tickets,
+    seats: hold.seats || [],
     totalPrice: hold.totalPrice,
     bookedAt: new Date(),
     status: 'confirmed',
