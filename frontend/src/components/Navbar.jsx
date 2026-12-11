@@ -35,10 +35,12 @@ export default function Navbar() {
               <Calendar className="h-4 w-4" />
               <span className="hidden sm:inline">Events</span>
             </Link>
-            <Link to="/bookings" className={navLinkClass('/bookings')}>
-              <BookmarkCheck className="h-4 w-4" />
-              <span className="hidden sm:inline">My Bookings</span>
-            </Link>
+            {user.role !== 'admin' && (
+              <Link to="/bookings" className={navLinkClass('/bookings')}>
+                <BookmarkCheck className="h-4 w-4" />
+                <span className="hidden sm:inline">My Bookings</span>
+              </Link>
+            )}
             {user.role === 'admin' && (
               <Link to="/admin" className={navLinkClass('/admin')}>
                 <ShieldCheck className="h-4 w-4" />

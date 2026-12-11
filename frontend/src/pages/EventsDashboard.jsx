@@ -2,10 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 import { Search, RotateCcw, MapPin, Calendar, Users, Ticket } from 'lucide-react';
 import apiClient from '../api/client';
 import BookModal from '../components/BookModal';
+import { useAuth } from '../context/AuthContext';
 
 const CATEGORIES = ['', 'concert', 'conference', 'sports', 'theatre'];
 
 export default function EventsDashboard() {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -68,8 +71,9 @@ export default function EventsDashboard() {
   };
 
   const handleBookingSuccess = (booking) => {
-    setSelectedEvent(null);
-    setToast(`Booked ${booking.tickets} ticket(s) — Total $${booking.totalPrice.toFixed(2)}`);
+    setToast(
+      `Ticket ${booking.ticketCode || ''} confirmed (${booking.tickets} seats) — ₹${booking.totalPrice.toFixed(2)}`
+    );
     setTimeout(() => setToast(''), 5000);
     fetchEvents(filters);
   };
@@ -208,9 +212,16 @@ export default function EventsDashboard() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-xs font-semibold text-indigo-300">
-                      {ev.category}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-xs font-semibold text-indigo-300">
+                        {ev.category}
+                      </span>
+                      {ev.venueType && (
+                        <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">
+                          {ev.venueType === 'stadium_arena' ? 'Stadium/Arena' : 'Cinema/Hall'}
+                        </span>
+                      )}
+                    </div>
                     <span className="font-mono text-xs text-slate-500">{ev.eventCode}</span>
                   </div>
 
@@ -242,18 +253,24 @@ export default function EventsDashboard() {
                   <div>
                     <p className="text-xs text-slate-500">Ticket Price</p>
                     <p className="text-xl font-bold text-emerald-400">
-                      ${Number(ev.ticketPrice).toFixed(2)}
+                      ₹{Number(ev.ticketPrice).toFixed(2)}
                     </p>
                   </div>
 
-                  <button
-                    onClick={() => setSelectedEvent(ev)}
-                    disabled={disabled}
-                    className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500 cursor-pointer"
-                  >
-                    <Ticket className="h-4 w-4" />
-                    {isPast ? 'Started' : isSoldOut ? 'Sold Out' : 'Book'}
-                  </button>
+                  {isAdmin ? (
+                    <span className="rounded-xl border border-slate-700 bg-slate-800/70 px-3.5 py-2 text-xs font-medium text-slate-400">
+                      Admin View Only
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => setSelectedEvent(ev)}
+                      disabled={disabled}
+                      className="flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500 cursor-pointer"
+                    >
+                      <Ticket className="h-4 w-4" />
+                      {isPast ? 'Started' : isSoldOut ? 'Sold Out' : 'Book'}
+                    </button>
+                  )}
                 </div>
               </div>
             );

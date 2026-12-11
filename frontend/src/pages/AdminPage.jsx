@@ -6,6 +6,7 @@ const EMPTY_FORM = {
   eventCode: '',
   name: '',
   venue: '',
+  venueType: 'cinema_hall',
   category: 'concert',
   dateTime: '',
   ticketPrice: '',
@@ -51,6 +52,7 @@ export default function AdminPage() {
       eventCode: form.eventCode.trim(),
       name: form.name.trim(),
       venue: form.venue.trim(),
+      venueType: form.venueType,
       category: form.category,
       dateTime: new Date(form.dateTime).toISOString(),
       ticketPrice: Number(form.ticketPrice),
@@ -84,6 +86,7 @@ export default function AdminPage() {
       eventCode: ev.eventCode,
       name: ev.name,
       venue: ev.venue,
+      venueType: ev.venueType || 'cinema_hall',
       category: ev.category,
       dateTime: isoLocal,
       ticketPrice: String(ev.ticketPrice),
@@ -190,6 +193,14 @@ export default function AdminPage() {
             required
           />
           <select
+            value={form.venueType}
+            onChange={(e) => setForm({ ...form, venueType: e.target.value })}
+            className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+          >
+            <option value="cinema_hall">Cinemas &amp; Halls (150–500 seats)</option>
+            <option value="stadium_arena">Stadium &amp; Arenas (&gt; 10,000 seats)</option>
+          </select>
+          <select
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
             className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
@@ -210,7 +221,7 @@ export default function AdminPage() {
             type="number"
             min={0}
             step="0.01"
-            placeholder="Ticket Price ($)"
+            placeholder="Ticket Price (₹)"
             value={form.ticketPrice}
             onChange={(e) => setForm({ ...form, ticketPrice: e.target.value })}
             className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
@@ -218,9 +229,12 @@ export default function AdminPage() {
           />
           <input
             type="number"
-            min={0}
+            min={form.venueType === 'stadium_arena' ? 10001 : 150}
+            max={form.venueType === 'cinema_hall' ? 500 : undefined}
             step={1}
-            placeholder="Seats Available"
+            placeholder={
+              form.venueType === 'stadium_arena' ? 'Seats (> 10,000)' : 'Seats (150 - 500)'
+            }
             value={form.seatsAvailable}
             onChange={(e) => setForm({ ...form, seatsAvailable: e.target.value })}
             className="rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"

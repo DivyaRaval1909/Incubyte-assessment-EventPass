@@ -101,6 +101,11 @@ export default function MyBookingsPage() {
                     >
                       {b.status}
                     </span>
+                    {b.ticketCode && (
+                      <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 font-mono text-xs font-semibold text-indigo-300">
+                        {b.ticketCode}
+                      </span>
+                    )}
                     {ev && (
                       <span className="font-mono text-xs text-slate-500">{ev.eventCode}</span>
                     )}
@@ -134,7 +139,7 @@ export default function MyBookingsPage() {
                       {b.tickets} {b.tickets === 1 ? 'ticket' : 'tickets'}
                     </p>
                     <p className="text-xl font-bold text-emerald-400">
-                      ${Number(b.totalPrice).toFixed(2)}
+                      ₹{Number(b.totalPrice).toFixed(2)}
                     </p>
                   </div>
 
