@@ -6,7 +6,7 @@ dotenv.config();
  * Centralized application configuration loaded from environment variables.
  */
 export const env = {
-  port: Number(process.env.PORT) || 5000,
+  port: Number(process.env.PORT) || 5001,
   nodeEnv: process.env.NODE_ENV || 'development',
   mongodbUri: process.env.MONGODB_URI || 'mongodb://localhost:27017/event_booking_db',
   redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',

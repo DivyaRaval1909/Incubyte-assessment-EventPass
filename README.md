@@ -37,7 +37,7 @@ npm install
 # Seed the initial Admin user
 npm run seed:admin
 
-# Start development server (port 5000)
+# Start development server (port 5001)
 npm run dev
 ```
 
