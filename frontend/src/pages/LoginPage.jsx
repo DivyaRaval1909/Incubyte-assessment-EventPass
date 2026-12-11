@@ -29,10 +29,14 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4 py-12">
-      <div className="w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-6 shadow-xs sm:p-8">
+      <div className="w-full max-w-sm rounded-xl border border-zinc-200 bg-white p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 sm:p-8">
         <div className="mb-6">
-          <h1 className="text-lg font-semibold tracking-tight text-zinc-950">Sign in</h1>
-          <p className="mt-1 text-xs text-zinc-500">Enter your credentials to access EventPass.</p>
+          <h1 className="text-lg font-semibold tracking-tight text-zinc-950 dark:text-white">
+            Sign in
+          </h1>
+          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            Enter your credentials to access EventPass.
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -55,7 +59,7 @@ export default function LoginPage() {
           />
 
           {error && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
               {error}
             </div>
           )}
@@ -65,9 +69,12 @@ export default function LoginPage() {
           </Button>
         </form>
 
-        <p className="mt-6 text-center text-xs text-zinc-500">
+        <p className="mt-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
           Don&apos;t have an account?{' '}
-          <Link to="/register" className="font-medium text-blue-600 hover:text-blue-700">
+          <Link
+            to="/register"
+            className="font-medium text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300"
+          >
             Create account
           </Link>
         </p>

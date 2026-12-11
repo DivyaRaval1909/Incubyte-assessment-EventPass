@@ -118,23 +118,27 @@ export default function BookModal({ event, onClose, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/50 p-4 backdrop-blur-xs">
-      <div className="my-auto w-full max-w-4xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-zinc-950/60 p-4 backdrop-blur-xs">
+      <div className="my-auto w-full max-w-4xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
         {/* Top Header */}
-        <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-semibold text-zinc-950">{event.name}</h2>
-              <span className="font-mono text-xs text-zinc-400">{event.eventCode}</span>
+              <h2 className="text-base font-semibold text-zinc-950 dark:text-white">
+                {event.name}
+              </h2>
+              <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
+                {event.eventCode}
+              </span>
             </div>
-            <p className="mt-0.5 text-xs text-zinc-500">
+            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
               {event.venue} • {new Date(event.dateTime).toLocaleString()}
             </p>
           </div>
           <button
             onClick={handleReleaseAndClose}
             aria-label="Close modal"
-            className="rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 cursor-pointer"
+            className="rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -142,7 +146,6 @@ export default function BookModal({ event, onClose, onSuccess }) {
 
         {/* 2-Column Content */}
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Workspace */}
           <div className="p-6 lg:col-span-8">
             {step === 'select' && (
               <SeatMapPicker
@@ -156,40 +159,48 @@ export default function BookModal({ event, onClose, onSuccess }) {
 
             {step === 'payment' && (
               <div className="space-y-4">
-                <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5">
-                  <span className="flex items-center gap-2 text-xs font-medium text-amber-800">
-                    <Clock className="h-4 w-4 text-amber-600" />
+                <div className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 dark:border-amber-900/50 dark:bg-amber-950/40">
+                  <span className="flex items-center gap-2 text-xs font-medium text-amber-800 dark:text-amber-300">
+                    <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                     Seats reserved. Complete payment before timer expires:
                   </span>
-                  <span className="font-mono text-sm font-semibold tabular-nums text-amber-900">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-amber-900 dark:text-amber-200">
                     {mins}:{secs}
                   </span>
                 </div>
 
-                <div className="rounded-lg border border-zinc-200 bg-white p-5 space-y-4">
-                  <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+                <div className="rounded-lg border border-zinc-200 bg-white p-5 space-y-4 dark:border-zinc-800 dark:bg-zinc-950">
+                  <div className="flex items-center justify-between border-b border-zinc-100 pb-3 dark:border-zinc-800">
                     <div className="flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-blue-600" />
-                      <span className="text-sm font-semibold text-zinc-950">Razorpay Checkout</span>
+                      <ShieldCheck className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+                      <span className="text-sm font-semibold text-zinc-950 dark:text-white">
+                        Razorpay Checkout
+                      </span>
                     </div>
-                    <span className="rounded bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600">
+                    <span className="rounded bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                       Test Mode
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div>
-                      <p className="text-zinc-500">Order Reference</p>
-                      <p className="mt-0.5 font-mono font-medium text-zinc-900">{orderData?.id}</p>
+                      <p className="text-zinc-500 dark:text-zinc-400">Order Reference</p>
+                      <p className="mt-0.5 font-mono font-medium text-zinc-900 dark:text-zinc-200">
+                        {orderData?.id}
+                      </p>
                     </div>
                     <div>
-                      <p className="text-zinc-500">Currency</p>
-                      <p className="mt-0.5 font-medium text-zinc-900">INR (₹)</p>
+                      <p className="text-zinc-500 dark:text-zinc-400">Currency</p>
+                      <p className="mt-0.5 font-medium text-zinc-900 dark:text-zinc-200">
+                        INR (₹)
+                      </p>
                     </div>
                   </div>
 
                   <div>
-                    <p className="mb-2 text-xs font-medium text-zinc-700">Payment Method</p>
+                    <p className="mb-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                      Payment Method
+                    </p>
                     <div className="grid grid-cols-3 gap-2">
                       {[
                         { id: 'upi', label: 'UPI / QR' },
@@ -202,8 +213,8 @@ export default function BookModal({ event, onClose, onSuccess }) {
                           onClick={() => setPaymentMethod(m.id)}
                           className={`rounded-lg border px-3 py-2 text-xs font-medium transition-colors duration-150 cursor-pointer ${
                             paymentMethod === m.id
-                              ? 'border-blue-600 bg-blue-50 text-blue-700'
-                              : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300'
+                              ? 'border-rose-600 bg-rose-50 text-rose-700 dark:border-rose-500 dark:bg-rose-950/40 dark:text-rose-300'
+                              : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700'
                           }`}
                         >
                           {m.label}
@@ -217,38 +228,42 @@ export default function BookModal({ event, onClose, onSuccess }) {
 
             {step === 'ticket' && confirmedBooking && (
               <div className="space-y-4">
-                <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/40">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <div>
-                    <h3 className="text-sm font-semibold text-emerald-950">Booking Confirmed</h3>
-                    <p className="text-xs text-emerald-700">
+                    <h3 className="text-sm font-semibold text-emerald-950 dark:text-emerald-200">
+                      Booking Confirmed
+                    </h3>
+                    <p className="text-xs text-emerald-700 dark:text-emerald-300">
                       Your e-ticket has been issued and saved to My Bookings.
                     </p>
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-zinc-200 bg-zinc-50/50 p-5 space-y-3 text-xs">
-                  <div className="flex items-center justify-between border-b border-zinc-200 pb-3">
-                    <span className="text-zinc-500">Ticket Code</span>
-                    <span className="font-mono text-sm font-semibold text-zinc-950">
+                <div className="rounded-lg border border-zinc-200 bg-zinc-50/50 p-5 space-y-3 text-xs dark:border-zinc-800 dark:bg-zinc-950">
+                  <div className="flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-zinc-800">
+                    <span className="text-zinc-500 dark:text-zinc-400">Ticket Code</span>
+                    <span className="font-mono text-sm font-semibold text-rose-600 dark:text-rose-400">
                       {confirmedBooking.ticketCode}
                     </span>
                   </div>
                   {confirmedBooking.seats?.length > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-zinc-500">Seats</span>
-                      <span className="font-mono font-medium text-zinc-900">
+                      <span className="text-zinc-500 dark:text-zinc-400">Seats</span>
+                      <span className="font-mono font-medium text-zinc-900 dark:text-zinc-100">
                         {confirmedBooking.seats.join(', ')}
                       </span>
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span className="text-zinc-500">Payment ID</span>
-                    <span className="font-mono text-zinc-700">{confirmedBooking.paymentId}</span>
+                    <span className="text-zinc-500 dark:text-zinc-400">Payment ID</span>
+                    <span className="font-mono text-zinc-700 dark:text-zinc-300">
+                      {confirmedBooking.paymentId}
+                    </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-zinc-500">Issued At</span>
-                    <span className="text-zinc-700">
+                    <span className="text-zinc-500 dark:text-zinc-400">Issued At</span>
+                    <span className="text-zinc-700 dark:text-zinc-300">
                       {new Date(confirmedBooking.bookedAt).toLocaleString()}
                     </span>
                   </div>
@@ -257,41 +272,43 @@ export default function BookModal({ event, onClose, onSuccess }) {
             )}
 
             {error && (
-              <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+              <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
                 {error}
               </div>
             )}
           </div>
 
           {/* Right Persistent Booking Summary */}
-          <div className="flex flex-col justify-between border-t border-zinc-200 bg-zinc-50 p-6 lg:col-span-4 lg:border-l lg:border-t-0">
+          <div className="flex flex-col justify-between border-t border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-800 dark:bg-zinc-950 lg:col-span-4 lg:border-l lg:border-t-0">
             <div className="space-y-4">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Booking Summary
               </h3>
 
-              <div className="space-y-2.5 border-b border-zinc-200 pb-4 text-xs">
+              <div className="space-y-2.5 border-b border-zinc-200 pb-4 text-xs dark:border-zinc-800">
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">Seat Price</span>
-                  <span className="font-medium tabular-nums text-zinc-900">
+                  <span className="text-zinc-500 dark:text-zinc-400">Seat Price</span>
+                  <span className="font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
                     ₹{Number(event.ticketPrice).toFixed(2)}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500">Quantity</span>
-                  <span className="font-medium tabular-nums text-zinc-900">{tickets}</span>
+                  <span className="text-zinc-500 dark:text-zinc-400">Quantity</span>
+                  <span className="font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                    {tickets}
+                  </span>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <span className="text-zinc-500">Seats</span>
-                  <span className="text-right font-mono font-medium text-zinc-900">
+                  <span className="text-zinc-500 dark:text-zinc-400">Seats</span>
+                  <span className="text-right font-mono font-medium text-zinc-900 dark:text-zinc-100">
                     {selectedSeats.length > 0 ? selectedSeats.join(', ') : '—'}
                   </span>
                 </div>
               </div>
 
               <div className="flex items-baseline justify-between">
-                <span className="text-sm font-medium text-zinc-700">Total</span>
-                <span className="text-xl font-semibold tabular-nums text-zinc-950">
+                <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Total</span>
+                <span className="text-xl font-semibold tabular-nums text-zinc-950 dark:text-white">
                   ₹{totalPrice}
                 </span>
               </div>
