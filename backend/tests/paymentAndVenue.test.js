@@ -281,5 +281,71 @@ describe('Admin Restrictions, Venue Types, 2-Min Seat Hold & Dummy Razorpay Flow
       const restored = await Event.findById(event._id);
       expect(restored.seatsAvailable).toBe(200);
     });
+
+    it('prevents rebooking or re-locking seats that are already booked or held, and exposes occupied-seats', async () => {
+      const user2 = await User.create({
+        name: 'Second User',
+        email: 'user2@venue.com',
+        passwordHash: 'Password123!',
+        role: 'user',
+      });
+      const user2Token = signToken(user2);
+
+      const event = await Event.create({
+        eventCode: 'SEAT-LOCK-01',
+        name: 'Seat Lock Test',
+        venue: 'PVR Hall 1',
+        venueType: 'cinema_hall',
+        category: 'theatre',
+        dateTime: futureDate(5),
+        ticketPrice: 50,
+        seatsAvailable: 200,
+      });
+
+      // User 1 holds A1, A2
+      const hold1 = await request(app)
+        .post(`/api/events/${event._id}/hold`)
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ tickets: 2, seats: ['A1', 'A2'] });
+      expect(hold1.status).toBe(201);
+
+      // occupied-seats should include A1, A2 while held
+      const occWhileHeld = await request(app)
+        .get(`/api/events/${event._id}/occupied-seats`)
+        .set('Authorization', `Bearer ${user2Token}`);
+      expect(occWhileHeld.status).toBe(200);
+      expect(occWhileHeld.body.occupiedSeats).toEqual(expect.arrayContaining(['A1', 'A2']));
+
+      // User 2 cannot hold A2 while locked by User 1
+      const hold2 = await request(app)
+        .post(`/api/events/${event._id}/hold`)
+        .set('Authorization', `Bearer ${user2Token}`)
+        .send({ tickets: 1, seats: ['A2'] });
+      expect(hold2.status).toBe(409);
+
+      // User 1 confirms payment -> A1, A2 are now permanently booked
+      const confirm1 = await request(app)
+        .post('/api/bookings/confirm-payment')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({
+          holdId: hold1.body.hold.holdId,
+          razorpayOrderId: hold1.body.order.id,
+          razorpayPaymentId: 'pay_dummy_seat1',
+        });
+      expect(confirm1.status).toBe(201);
+
+      // User 2 still cannot hold or book A1
+      const holdAfterBook = await request(app)
+        .post(`/api/events/${event._id}/hold`)
+        .set('Authorization', `Bearer ${user2Token}`)
+        .send({ tickets: 1, seats: ['A1'] });
+      expect(holdAfterBook.status).toBe(409);
+
+      const directBookAfter = await request(app)
+        .post(`/api/events/${event._id}/book`)
+        .set('Authorization', `Bearer ${user2Token}`)
+        .send({ tickets: 1, seats: ['A1'] });
+      expect(directBookAfter.status).toBe(409);
+    });
   });
 });

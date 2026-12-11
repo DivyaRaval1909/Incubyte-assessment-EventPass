@@ -11,6 +11,7 @@ router.use(authenticate);
 
 router.get('/', eventController.listEvents);
 router.get('/search', eventController.searchEvents);
+router.get('/:id/occupied-seats', bookingController.getOccupiedSeats);
 
 router.post('/', authorizeAdmin, eventController.createEvent);
 router.put('/:id', authorizeAdmin, eventController.updateEvent);

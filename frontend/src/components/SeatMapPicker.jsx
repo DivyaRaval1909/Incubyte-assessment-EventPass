@@ -16,6 +16,7 @@ const STADIUM_COLS = 10;
 export default function SeatMapPicker({
   venueType,
   seatsAvailable,
+  occupiedSeats = [],
   selectedSeats,
   onChangeSeats,
   maxSelectable = 10,
@@ -27,12 +28,12 @@ export default function SeatMapPicker({
 
   // Deterministic sample of "already sold" seats if seatsAvailable is very low
   const soldSet = useMemo(() => {
+    const set = new Set(occupiedSeats);
     const totalShown = isStadium
       ? STADIUM_ROWS.length * STADIUM_COLS
       : CINEMA_ROWS.length * CINEMA_COLS;
     const availableInView = Math.min(totalShown, seatsAvailable);
     const soldCount = Math.max(0, totalShown - availableInView);
-    const set = new Set();
 
     if (isStadium) {
       for (let i = 0; i < soldCount; i += 1) {
@@ -48,7 +49,7 @@ export default function SeatMapPicker({
       }
     }
     return set;
-  }, [isStadium, seatsAvailable, activeStand]);
+  }, [isStadium, seatsAvailable, activeStand, occupiedSeats]);
 
   const toggleSeat = (seatId) => {
     if (soldSet.has(seatId)) return;

@@ -22,6 +22,70 @@ function generateTicketCode() {
 }
 
 /**
+ * Validates that requested seat labels match ticket count and are not already booked or held.
+ */
+async function assertNoSeatConflicts(eventId, seats, tickets) {
+  if (!Array.isArray(seats) || seats.length === 0) {
+    return [];
+  }
+
+  const normalized = [...new Set(seats.map((s) => String(s).trim()).filter(Boolean))];
+  if (normalized.length !== tickets) {
+    throw new AppError('Selected seats must be unique and match the ticket count', 400);
+  }
+
+  const now = new Date();
+  const [bookedDocs, heldDocs] = await Promise.all([
+    Booking.find({ event: eventId, status: 'confirmed', seats: { $in: normalized } }, 'seats').lean(),
+    PendingHold.find(
+      { event: eventId, status: 'held', expiresAt: { $gt: now }, seats: { $in: normalized } },
+      'seats'
+    ).lean(),
+  ]);
+
+  const occupied = new Set();
+  for (const doc of [...bookedDocs, ...heldDocs]) {
+    for (const s of doc.seats || []) {
+      if (normalized.includes(s)) {
+        occupied.add(s);
+      }
+    }
+  }
+
+  if (occupied.size > 0) {
+    throw new AppError(
+      `Seat(s) ${[...occupied].join(', ')} are already booked or currently locked`,
+      409
+    );
+  }
+
+  return normalized;
+}
+
+/**
+ * Returns all currently booked or actively held seat labels for an event.
+ */
+export async function getOccupiedSeats(eventId) {
+  assertValidObjectId(eventId, 'event ID');
+  await releaseExpiredHolds(eventId);
+
+  const now = new Date();
+  const [bookedDocs, heldDocs] = await Promise.all([
+    Booking.find({ event: eventId, status: 'confirmed' }, 'seats').lean(),
+    PendingHold.find({ event: eventId, status: 'held', expiresAt: { $gt: now } }, 'seats').lean(),
+  ]);
+
+  const occupied = new Set();
+  for (const doc of [...bookedDocs, ...heldDocs]) {
+    for (const s of doc.seats || []) {
+      occupied.add(s);
+    }
+  }
+
+  return [...occupied];
+}
+
+/**
  * Releases any expired 2-minute payment holds and restores their seats atomically.
  * @param {string | null} [eventId]
  */
@@ -103,6 +167,8 @@ export async function holdSeatsForPayment({ userId, eventId, tickets, seats = []
       );
     }
 
+    const validatedSeats = await assertNoSeatConflicts(eventId, seats, tickets);
+
     const updatedEvent = await Event.findOneAndUpdate(
       {
         _id: eventId,
@@ -128,7 +194,7 @@ export async function holdSeatsForPayment({ userId, eventId, tickets, seats = []
         user: userId,
         event: eventId,
         tickets,
-        seats: Array.isArray(seats) ? seats : [],
+        seats: validatedSeats,
         totalPrice,
         orderId,
         expiresAt,
@@ -286,7 +352,7 @@ export async function releaseSeatHold({ userId, holdId }) {
  * Direct booking endpoint (kept for API compatibility).
  * Uses Redis distributed TTL lock and MongoDB atomic conditional seat decrement.
  */
-export async function bookTickets({ userId, eventId, tickets }) {
+export async function bookTickets({ userId, eventId, tickets, seats = [] }) {
   assertValidObjectId(eventId, 'event ID');
 
   if (!Number.isInteger(tickets) || tickets < 1) {
@@ -319,6 +385,8 @@ export async function bookTickets({ userId, eventId, tickets }) {
       );
     }
 
+    const validatedSeats = await assertNoSeatConflicts(eventId, seats, tickets);
+
     const updatedEvent = await Event.findOneAndUpdate(
       {
         _id: eventId,
@@ -341,6 +409,7 @@ export async function bookTickets({ userId, eventId, tickets }) {
         user: userId,
         event: eventId,
         tickets,
+        seats: validatedSeats,
         totalPrice,
         bookedAt: new Date(),
         status: 'confirmed',

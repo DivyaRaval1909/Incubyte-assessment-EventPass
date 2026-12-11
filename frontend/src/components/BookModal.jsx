@@ -6,6 +6,7 @@ import SeatMapPicker from './SeatMapPicker';
 export default function BookModal({ event, onClose, onSuccess }) {
   const [step, setStep] = useState('select'); // 'select' | 'payment' | 'ticket'
   const [selectedSeats, setSelectedSeats] = useState([]);
+  const [occupiedSeats, setOccupiedSeats] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -14,6 +15,14 @@ export default function BookModal({ event, onClose, onSuccess }) {
   const [secondsLeft, setSecondsLeft] = useState(120);
   const [paymentMethod, setPaymentMethod] = useState('upi');
   const [confirmedBooking, setConfirmedBooking] = useState(null);
+
+  useEffect(() => {
+    if (!event?._id) return;
+    apiClient
+      .get(`/events/${event._id}/occupied-seats`)
+      .then((res) => setOccupiedSeats(res.data.occupiedSeats || []))
+      .catch(() => setOccupiedSeats([]));
+  }, [event?._id]);
 
   useEffect(() => {
     if (step !== 'payment' || !holdData) return;
@@ -61,6 +70,15 @@ export default function BookModal({ event, onClose, onSuccess }) {
       setStep('payment');
     } catch (err) {
       setError(err.response?.data?.message || 'Could not lock seats for payment');
+      // Refresh occupied seats in case another user just locked or booked them
+      apiClient
+        .get(`/events/${event._id}/occupied-seats`)
+        .then((res) => {
+          const latest = res.data.occupiedSeats || [];
+          setOccupiedSeats(latest);
+          setSelectedSeats((prev) => prev.filter((s) => !latest.includes(s)));
+        })
+        .catch(() => {});
     } finally {
       setSubmitting(false);
     }
@@ -137,6 +155,7 @@ export default function BookModal({ event, onClose, onSuccess }) {
             <SeatMapPicker
               venueType={event.venueType}
               seatsAvailable={event.seatsAvailable}
+              occupiedSeats={occupiedSeats}
               selectedSeats={selectedSeats}
               onChangeSeats={setSelectedSeats}
             />
