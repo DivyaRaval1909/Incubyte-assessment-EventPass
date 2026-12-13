@@ -3,6 +3,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './components/ui/Toast';
 import Navbar from './components/Navbar';
+import BackendWakeupBar from './components/BackendWakeupBar';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -18,6 +19,7 @@ export default function App() {
           <BrowserRouter>
             <div className="min-h-screen bg-zinc-50 text-zinc-950 transition-colors duration-150 dark:bg-zinc-950 dark:text-zinc-100">
               <Navbar />
+              <BackendWakeupBar />
               <main>
                 <Routes>
                   <Route path="/login" element={<LoginPage />} />

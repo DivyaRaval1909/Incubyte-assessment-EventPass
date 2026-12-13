@@ -5,6 +5,7 @@ const API_URL = rawUrl.endsWith('/api') ? rawUrl : `${rawUrl}/api`;
 
 const apiClient = axios.create({
   baseURL: API_URL,
+  timeout: 65000,
   headers: {
     'Content-Type': 'application/json',
   },
